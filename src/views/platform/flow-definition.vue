@@ -3,19 +3,7 @@
         <div class="searchView">
             <el-form label-width="80px" :inline="true">
                 <el-form-item label="业务类型">
-                    <el-select
-                        v-model="searchForm.businessType"
-                        clearable
-                        placeholder="请选择业务类型"
-                        :disabled="businessTypeLocked"
-                    >
-                        <el-option
-                            v-for="item in businessTypeOptions"
-                            :key="item.value"
-                            :label="item.label"
-                            :value="item.value"
-                        ></el-option>
-                    </el-select>
+                    <el-input v-model.trim="searchForm.businessType" clearable placeholder="请输入业务类型"></el-input>
                 </el-form-item>
                 <el-form-item label="名称">
                     <el-input v-model.trim="searchForm.name" clearable placeholder="请输入名称"></el-input>
@@ -30,12 +18,7 @@
             <!--列表-->
             <el-table :data="tableData" border highlight-current-row :max-height="clientHeight - 255">
                 <el-table-column type="index" label="序号" width="55" align="center"></el-table-column>
-                <el-table-column
-                    prop="businessType"
-                    label="业务类型"
-                    align="center"
-                    :formatter="businessTypeFormatter"
-                ></el-table-column>
+                <el-table-column prop="businessType" label="业务类型" align="center"></el-table-column>
                 <el-table-column prop="name" label="名称" align="center"></el-table-column>
                 <el-table-column prop="createTime" label="创建时间" align="center" width="180"></el-table-column>
                 <el-table-column prop="updateTime" label="修改时间" align="center" width="180"></el-table-column>
@@ -66,18 +49,7 @@
         <el-dialog title="新增" width="500px" :visible.sync="addFormVisible" :close-on-click-modal="false">
             <el-form :model="addForm" label-width="80px" :rules="rules" ref="addForm">
                 <el-form-item label="业务类型" prop="businessType">
-                    <el-select
-                        v-model="addForm.businessType"
-                        placeholder="请选择业务类型"
-                        :disabled="businessTypeLocked"
-                    >
-                        <el-option
-                            v-for="item in businessTypeOptions"
-                            :key="item.value"
-                            :label="item.label"
-                            :value="item.value"
-                        ></el-option>
-                    </el-select>
+                    <el-input v-model.trim="addForm.businessType" placeholder="请输入业务类型"></el-input>
                 </el-form-item>
                 <el-form-item label="名称" prop="name">
                     <el-input v-model.trim="addForm.name" placeholder="请输入名称"></el-input>
@@ -92,18 +64,7 @@
         <el-dialog title="编辑" width="500px" :visible.sync="editFormVisible" :close-on-click-modal="false">
             <el-form :model="editForm" label-width="80px" :rules="rules" ref="editForm">
                 <el-form-item label="业务类型" prop="businessType">
-                    <el-select
-                        v-model="editForm.businessType"
-                        placeholder="请选择业务类型"
-                        :disabled="businessTypeLocked"
-                    >
-                        <el-option
-                            v-for="item in businessTypeOptions"
-                            :key="item.value"
-                            :label="item.label"
-                            :value="item.value"
-                        ></el-option>
-                    </el-select>
+                    <el-input v-model.trim="editForm.businessType" placeholder="请输入业务类型"></el-input>
                 </el-form-item>
                 <el-form-item label="名称" prop="name">
                     <el-input v-model.trim="editForm.name" placeholder="请输入名称"></el-input>
@@ -126,10 +87,6 @@ export default {
             pageNo: 1,
             pageSize: 10,
             total: 0,
-            businessTypeOptions: [
-                { value: 'leave_request', label: '请假单' },
-                { value: 'payment_request', label: '请款单' }
-            ],
             searchForm: {
                 businessType: '',
                 name: ''
@@ -146,23 +103,12 @@ export default {
                 name: ''
             },
             rules: {
-                businessType: [{ required: true, message: '请选择业务类型', trigger: 'change' }],
+                businessType: [{ required: true, message: '请输入业务类型', trigger: 'blur' }],
                 name: [{ required: true, message: '请输入名称', trigger: 'blur' }]
             }
         }
     },
-    computed: {
-        businessTypeLocked() {
-            return !!this.$route.query.id
-        }
-    },
     created() {
-        if (this.$route.query.id) {
-            this.searchForm.businessType = String(this.$route.query.id)
-        }
-        if (!this.businessTypeOptions.some(item => item.value === this.searchForm.businessType)) {
-            this.searchForm.businessType = ''
-        }
         this.queryByPage()
     },
     methods: {
@@ -215,7 +161,7 @@ export default {
         },
         async showAddDialog() {
             this.addForm = {
-                businessType: this.searchForm.businessType || '',
+                businessType: '',
                 name: ''
             }
             this.addFormVisible = true
@@ -314,10 +260,6 @@ export default {
                     }
                 })
             })
-        },
-        businessTypeFormatter(row) {
-            let item = this.businessTypeOptions.find(item => item.value === row.businessType)
-            return item ? item.label : row.businessType
         }
     }
 }
